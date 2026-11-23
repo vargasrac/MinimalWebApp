@@ -1,0 +1,6 @@
+@MinimalWebApp_HostAddress = http://localhost:5159
+
+GET {{MinimalWebApp_HostAddress}}/mood/
+Accept: application/json
+
+###
