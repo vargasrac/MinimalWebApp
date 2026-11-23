@@ -11,10 +11,18 @@ namespace MinimalWebApp.Controllers
             "Remek", "Nem rossz", "Cool"
         ];
 
+        /// <summary>
+        /// Hangulat jelentés
+        /// </summary>
+        /// <returns></returns>
         [HttpGet(Name = "GetMood")]
-        public string Get()
+        public IActionResult Get()
         {
-            return $"A világ hangulata: {Moods[Random.Shared.Next(Moods.Length)]}";
+            return Ok(new
+            {
+                Mood = Moods[Random.Shared.Next(Moods.Length)],
+                Timestamp = DateTime.UtcNow
+            });
         }
     }
 }
