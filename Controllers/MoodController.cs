@@ -8,7 +8,7 @@ namespace MinimalWebApp.Controllers
     {
         private static readonly string[] Moods =
         [
-            "Remek", "Nem rossz", "Cool"
+            "Remek", "Nem rossz", "Rendben van"
         ];
 
         /// <summary>
