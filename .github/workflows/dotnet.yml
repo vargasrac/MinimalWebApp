@@ -30,3 +30,6 @@ jobs:
 
       - name: Build
         run: dotnet build --configuration Release --no-restore
+      
+      - name: Build Docker image
+        run: docker build -t minimalwebapp .
