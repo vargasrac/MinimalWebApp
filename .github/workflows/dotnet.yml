@@ -48,3 +48,20 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/vargasrac/minimalwebapp:latest
+          
+      - name: Deploy to Ubuntu
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            docker pull ghcr.io/vargasrac/minimalwebapp:latest
+
+            docker rm -f minimalwebapp || true
+
+            docker run -d \
+              --restart always \
+              --name minimalwebapp \
+              -p 8080:8080 \
+              ghcr.io/vargasrac/minimalwebapp:latest
