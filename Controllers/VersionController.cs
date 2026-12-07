@@ -11,7 +11,7 @@ namespace MinimalWebApp.Controllers
         {
             return Ok(new
             {
-                Version = "1.0.1"
+                Version = "1.0.2"
             });
         }
     }
