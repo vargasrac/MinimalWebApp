@@ -44,6 +44,28 @@
             font-size: 0.9rem;
         }
 
+        form {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        input, button {
+            padding: 0.7rem;
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        #authenticated-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #dcfce7;
+            color: #166534;
+        }
+
         .error {
             color: #b91c1c;
         }
@@ -53,10 +75,31 @@
     <main>
         <h1>A világ mai hangulata</h1>
         <p id="mood">Betöltés...</p>
+        <section id="authentication">
+            <form id="login-form">
+                <input id="user-name" type="email" placeholder="E-mail cím" required>
+                <input id="password" type="password" placeholder="Jelszó (6+, nagybetű, szám, jel)" minlength="6" required>
+                <button type="submit">Bejelentkezés</button>
+                <a href="/register.html">Új fiók létrehozása</a>
+            </form>
+            <p id="auth-status" role="status"></p>
+        </section>
+        <p id="authenticated-message" hidden>Bejelentkezve: <strong id="authenticated-user"></strong>. Ez a felirat csak hitelesített felhasználóknak látható.</p>
         <footer>Verzió: <span id="version">Betöltés...</span></footer>
     </main>
 
     <script>
+        async function request(url, options) {
+            const response = await fetch(url, options);
+            const data = response.status === 204 ? null : await response.json();
+
+            if (!response.ok) {
+                throw new Error(data?.errors?.join(' ') || data?.error || 'A kérés sikertelen.');
+            }
+
+            return data;
+        }
+
         async function loadData() {
             const moodElement = document.getElementById('mood');
             const versionElement = document.getElementById('version');
@@ -83,7 +126,52 @@
             }
         }
 
+        async function loadCurrentUser() {
+            const response = await fetch('/auth/me');
+            const message = document.getElementById('authenticated-message');
+            const form = document.getElementById('login-form');
+
+            if (response.ok) {
+                const user = await response.json();
+                document.getElementById('authenticated-user').textContent = user.email;
+                message.hidden = false;
+                form.hidden = true;
+            }
+        }
+
+        async function authenticate(url) {
+            const userName = document.getElementById('user-name').value;
+            const password = document.getElementById('password').value;
+            const status = document.getElementById('auth-status');
+
+            try {
+                const user = await request(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: userName, password })
+                });
+
+                if (url === '/auth/register') {
+                    status.textContent = user.message;
+                } else {
+                    document.getElementById('authenticated-user').textContent = user.email || userName;
+                    document.getElementById('authenticated-message').hidden = false;
+                    document.getElementById('login-form').hidden = true;
+                    status.textContent = '';
+                }
+            } catch (error) {
+                status.textContent = error.message;
+                status.classList.add('error');
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            await authenticate('/auth/login');
+        });
+
         loadData();
+        loadCurrentUser();
     </script>
 </body>
 </html>
