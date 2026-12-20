@@ -20,7 +20,7 @@ namespace MinimalWebApp.Controllers
         {
             return Ok(new
             {
-                Mood = $"A Világ mai hangulata: {Moods[Random.Shared.Next(Moods.Length)]}",
+                Mood = $"{Moods[Random.Shared.Next(Moods.Length)]}",
                 Timestamp = DateTime.UtcNow
             });
         }

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Web App</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        main {
+            width: min(90%, 30rem);
+            padding: 2rem;
+            text-align: center;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 10%);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        #mood {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        footer {
+            margin-top: 2rem;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>A világ mai hangulata</h1>
+        <p id="mood">Betöltés...</p>
+        <footer>Verzió: <span id="version">Betöltés...</span></footer>
+    </main>
+
+    <script>
+        async function loadData() {
+            const moodElement = document.getElementById('mood');
+            const versionElement = document.getElementById('version');
+
+            try {
+                const [moodResponse, versionResponse] = await Promise.all([
+                    fetch('/mood'),
+                    fetch('/version')
+                ]);
+
+                if (!moodResponse.ok || !versionResponse.ok) {
+                    throw new Error('Az adatok betöltése sikertelen.');
+                }
+
+                const mood = await moodResponse.json();
+                const version = await versionResponse.json();
+
+                moodElement.textContent = mood.mood;
+                versionElement.textContent = version.version;
+            } catch (error) {
+                moodElement.textContent = 'Az adatok nem tölthetők be.';
+                moodElement.classList.add('error');
+                versionElement.textContent = 'ismeretlen';
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
