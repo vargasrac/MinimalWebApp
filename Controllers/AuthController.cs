@@ -56,7 +56,14 @@ public class AuthController(
                 token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token))
             });
 
-        await emailSender.SendConfirmationEmailAsync(user.Email!, confirmationLink!);
+        try
+        {
+            await emailSender.SendConfirmationEmailAsync(user.Email!, confirmationLink!);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { Error = "Hiba történt a megerősítő e-mail küldése közben.", Details = ex.Message });
+        }
         return Ok(new { Message = "A megerősítő linket elküldtük az e-mail címedre." });
     }
 

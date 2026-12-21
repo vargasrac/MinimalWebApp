@@ -17,7 +17,8 @@ builder.Services.AddIdentityCore<IdentityUser>(options =>
     options.Password.RequiredLength = 6;
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddSignInManager();
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
     .AddIdentityCookies();
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
