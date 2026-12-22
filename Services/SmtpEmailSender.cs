@@ -39,7 +39,7 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpE
         using var client = new SmtpClient(options.Host, options.Port)
         {
             EnableSsl = options.EnableSsl,
-            Credentials = new NetworkCredential("options.UserName", "xxxx xxxx xxxx xxxx")
+            Credentials = new NetworkCredential(options.UserName, options.Password)
         };
         
         try
